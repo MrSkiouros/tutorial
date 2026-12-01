@@ -1,0 +1,77 @@
+#include <raylib.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <math.h>
+
+#define BOARDSIZE 8
+#define TILE_SIZE 42
+#define TILE_TYPES 5
+
+const char  tile_chars[]={'#','@','$','%','&'} ;
+char Board[BOARDSIZE][BOARDSIZE];
+Vector2 grid_origin ;
+
+char tile_randomizer(){
+    return tile_chars[rand() % TILE_TYPES]; // return a random tile char from the array
+}
+
+void init_board(){
+    int x,y ;
+    for(y=0;y<BOARDSIZE;y++){
+        for(x=0;x<BOARDSIZE;x++){
+            Board[y][x]= tile_randomizer();
+        }
+    }
+    int grid_width;
+    grid_width= BOARDSIZE*TILE_SIZE;
+    int grid_height= BOARDSIZE*TILE_SIZE ;
+    grid_origin=(Vector2){
+        (GetScreenWidth()-grid_height)/2,
+        (GetScreenHeight()-grid_width)/2 
+    };
+}
+
+int main(void){
+    const int screen_width=800;
+    const int screen_height=450;
+    int x,y;
+    InitWindow(screen_width,screen_height,"tutorial game");
+    SetTargetFPS(60);
+    srand(time(NULL));
+    init_board();
+    while(!WindowShouldClose()){ // game logic
+        BeginDrawing();
+        ClearBackground(BLACK);
+        for(y=0;y<BOARDSIZE;y++){
+            for(x=0;x<BOARDSIZE;x++){
+                Rectangle rect= {
+                   grid_origin.x + x *TILE_SIZE,
+                   grid_origin.y + y * TILE_SIZE,
+                    TILE_SIZE,
+                    TILE_SIZE
+                };
+                DrawRectangleLinesEx(rect,1,DARKGRAY);
+                DrawTextEx(
+                    GetFontDefault(),
+                    TextFormat("%c",Board[y][x]),
+                    (Vector2){
+                        rect.x+12,rect.y+8
+                    },
+                    20,1, WHITE
+                );
+
+            }
+        }
+
+
+
+
+        EndDrawing();
+
+
+    }
+    CloseWindow();
+    return 0;
+}
+
