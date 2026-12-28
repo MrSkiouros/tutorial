@@ -1,4 +1,4 @@
-#include <raylib.h>
+#include "raylib.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -7,6 +7,7 @@
 #define BOARDSIZE 8
 #define TILE_SIZE 42
 #define TILE_TYPES 5
+Texture2D background ;
 
 const char  tile_chars[]={'#','@','$','%','&'} ;
 char Board[BOARDSIZE][BOARDSIZE];
@@ -39,10 +40,25 @@ int main(void){
     InitWindow(screen_width,screen_height,"tutorial game");
     SetTargetFPS(60);
     srand(time(NULL));
+    background=LoadTexture("background.png");
     init_board();
     while(!WindowShouldClose()){ // game logic
         BeginDrawing();
         ClearBackground(BLACK);
+        DrawTexturePro(
+            background,
+            (Rectangle){
+                0,0,background.width,background.height
+
+            },
+            (Rectangle){
+                0,0,GetScreenWidth(),GetScreenHeight()
+            },
+            (Vector2){0,0},
+            0.0f,
+            WHITE
+        );
+
         for(y=0;y<BOARDSIZE;y++){
             for(x=0;x<BOARDSIZE;x++){
                 Rectangle rect= {
@@ -71,6 +87,7 @@ int main(void){
 
 
     }
+        UnloadTexture(background);
     CloseWindow();
     return 0;
 }
