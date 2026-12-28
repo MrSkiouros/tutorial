@@ -12,6 +12,9 @@ Texture2D background ;
 const char  tile_chars[]={'#','@','$','%','&'} ;
 char Board[BOARDSIZE][BOARDSIZE];
 Vector2 grid_origin ;
+int score=200;
+Vector2 selected_tile = {-1,-1};
+
 
 char tile_randomizer(){
     return tile_chars[rand() % TILE_TYPES]; // return a random tile char from the array
@@ -41,8 +44,19 @@ int main(void){
     SetTargetFPS(60);
     srand(time(NULL));
     background=LoadTexture("background.png");
+    Vector2 Mouse= {0,0};
     init_board();
     while(!WindowShouldClose()){ // game logic
+        Mouse=GetMousePosition();
+        if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+            int x=(Mouse.x -grid_origin.x)/TILE_SIZE ;
+            int y=(Mouse.y -grid_origin.y)/TILE_SIZE ;
+            if ( x>=0 && x< BOARDSIZE && y>=0   && y<BOARDSIZE){{
+                selected_tile = (Vector2) {x,y} ;
+            }
+                
+            }
+        }
         BeginDrawing();
         ClearBackground(BLACK);
         DrawTexturePro(
@@ -79,10 +93,18 @@ int main(void){
 
             }
         }
+        //draw selected tile
+        if(selected_tile.x>=0){
+            DrawRectangleLinesEx((Rectangle){
+                grid_origin.x + (selected_tile.x *TILE_SIZE),
+                grid_origin.y + (selected_tile.y *TILE_SIZE),
+                TILE_SIZE,TILE_SIZE
+
+            },2,YELLOW);
+        }
 
 
-
-
+        DrawText(TextFormat("Score : %d",score),20,20,24,YELLOW);
         EndDrawing();
 
 
