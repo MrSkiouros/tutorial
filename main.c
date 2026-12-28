@@ -11,6 +11,7 @@ Texture2D background ;
 
 const char  tile_chars[]={'#','@','$','%','&'} ;
 char Board[BOARDSIZE][BOARDSIZE];
+bool matched[BOARDSIZE][BOARDSIZE] ;
 Vector2 grid_origin ;
 int score=200;
 Vector2 selected_tile = {-1,-1};
@@ -19,6 +20,42 @@ Vector2 selected_tile = {-1,-1};
 char tile_randomizer(){
     return tile_chars[rand() % TILE_TYPES]; // return a random tile char from the array
 }
+
+
+bool find_matches(){
+    bool found;
+    found=false ;
+    for(int y=0;y<BOARDSIZE;y++){
+        for (int x=0;x<BOARDSIZE;x++){
+            matched[y][x]=false;
+        }
+    }
+    for(int y=0;y<BOARDSIZE;y++){
+        for(int x=0;x<BOARDSIZE-2;x++){
+            char t=Board[y][x];
+            if( t== Board[y][x+1]&& t==Board[y][x+2]){
+                matched[y][x]=matched[y][x+1]=matched[y][x+2]=true;
+                //update score
+                score+=10;
+                found=true;
+            }
+
+        }
+    }
+    for(int x=0;x<BOARDSIZE;x++){
+        for(int y=0;y<BOARDSIZE-2;y++){
+            char t= Board[y][x];
+            if(t==Board[y+1][x] &&t==Board[y+2][x]  ){
+                matched[y][x]=matched[y+1][x]=matched[y+2][x]=true;
+                score+=10;
+                found=true;
+
+            }
+        }
+    }
+    return found;
+}
+
 
 void init_board(){
     int x,y ;
@@ -57,6 +94,7 @@ int main(void){
                 
             }
         }
+        find_matches();
         BeginDrawing();
         ClearBackground(BLACK);
         DrawTexturePro(
@@ -88,7 +126,8 @@ int main(void){
                     (Vector2){
                         rect.x+12,rect.y+8
                     },
-                    20,1, WHITE
+                    20,1,
+                    matched[y][x] ? GREEN: WHITE
                 );
 
             }
